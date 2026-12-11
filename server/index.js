@@ -4,7 +4,7 @@ import OpenAI from "openai";
 
 const app = express();
 const port = Number(process.env.PORT) || 3001;
-const allowedLanguages = new Set(["French", "Spanish", "Japanese"]);
+const allowedLanguages = new Set(["French", "Spanish", "Japanese", "German"]);
 const maxMessageLength = 2000;
 const maxContextMessages = 8;
 const maxContextMessageLength = 1500;
@@ -58,7 +58,7 @@ app.post("/api/translate", async (req, res) => {
 
   if (typeof targetLanguage !== "string" || !allowedLanguages.has(targetLanguage)) {
     return res.status(400).json({
-      error: "targetLanguage must be French, Spanish, or Japanese.",
+      error: "targetLanguage must be German, French, Spanish, or Japanese.",
     });
   }
 

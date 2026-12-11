@@ -1,6 +1,6 @@
 # PollyGlot
 
-PollyGlot is a responsive language translator built with React, Vite, and Express. It translates messages into Spanish, French, or Japanese using an OpenAI-compatible chat completions API.
+PollyGlot is a responsive language translator built with React, Vite, and Express. It translates messages into German, Spanish, French, or Japanese using an OpenAI-compatible chat completions API.
 
 ## Requirements
 

@@ -3,8 +3,10 @@ import frenchFlag from "../assets/fr-flag.png";
 import japaneseFlag from "../assets/jpn-flag.png";
 import parrotImage from "../assets/parrot.png";
 import spanishFlag from "../assets/sp-flag.png";
+import germanFlag from "../assets/ge-flag.svg";
 
 const languages = [
+  { id: "German", flag: germanFlag },
   { id: "French", flag: frenchFlag },
   { id: "Spanish", flag: spanishFlag },
   { id: "Japanese", flag: japaneseFlag },
@@ -12,7 +14,7 @@ const languages = [
 
 export default function App() {
   const [text, setText] = useState("How are you?");
-  const [language, setLanguage] = useState("French");
+  const [language, setLanguage] = useState("German");
   const [chatHistory, setChatHistory] = useState([]);
   const [contextHistory, setContextHistory] = useState([]);
   const [isTranslating, setIsTranslating] = useState(false);
@@ -60,7 +62,7 @@ export default function App() {
 
   function handleStartOver() {
     setText("How are you?");
-    setLanguage("French");
+    setLanguage("German");
     setChatHistory([]);
     setContextHistory([]);
     setError("");
@@ -96,7 +98,15 @@ export default function App() {
                 <h2 className="section-title result-heading">Your translation 👇</h2>
                 <div
                   className="message-box result-copy"
-                  lang={entry.language === "Japanese" ? "ja" : entry.language === "French" ? "fr" : "es"}
+                  lang={
+                    entry.language === "German"
+                      ? "de"
+                      : entry.language === "Japanese"
+                        ? "ja"
+                        : entry.language === "French"
+                          ? "fr"
+                          : "es"
+                  }
                 >
                   {entry.translation}
                 </div>
