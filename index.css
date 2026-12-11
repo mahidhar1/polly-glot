@@ -213,6 +213,20 @@ textarea.message-box {
   margin-top: 24px;
 }
 
+.translation-history {
+  margin-bottom: 24px;
+}
+
+.translation-history .translation-result + .translation-result {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #d5d9df;
+}
+
+.translation-error {
+  color: #a12626;
+}
+
 @media (min-width: 600px) {
   .app-shell {
     box-shadow: 0 0 30px rgba(17, 27, 53, 0.1);

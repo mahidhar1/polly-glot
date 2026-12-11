@@ -13,17 +13,57 @@ const languages = [
 export default function App() {
   const [text, setText] = useState("How are you?");
   const [language, setLanguage] = useState("French");
-  const [showResult, setShowResult] = useState(false);
+  const [chatHistory, setChatHistory] = useState([]);
+  const [contextHistory, setContextHistory] = useState([]);
+  const [isTranslating, setIsTranslating] = useState(false);
+  const [error, setError] = useState("");
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    if (text.trim()) setShowResult(true);
+    const message = text.trim();
+    if (!message || isTranslating) return;
+
+    setError("");
+    setIsTranslating(true);
+    try {
+      const response = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message,
+          targetLanguage: language,
+          contextHistory,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.error || "Translation failed. Please try again.");
+      }
+      if (typeof result.translation !== "string" || !result.translation.trim()) {
+        throw new Error("The translation service returned an empty response.");
+      }
+
+      const translation = result.translation.trim();
+      setChatHistory((history) => [...history, { message, translation, language }]);
+      setContextHistory((history) => [
+        ...history,
+        { role: "user", content: message },
+        { role: "assistant", content: translation },
+      ].slice(-8));
+      setText("");
+    } catch (requestError) {
+      setError(requestError.message || "Unable to reach the translation service.");
+    } finally {
+      setIsTranslating(false);
+    }
   }
 
   function handleStartOver() {
     setText("How are you?");
     setLanguage("French");
-    setShowResult(false);
+    setChatHistory([]);
+    setContextHistory([]);
+    setError("");
   }
 
   return (
@@ -47,65 +87,72 @@ export default function App() {
           <p>TRANSLATION STUDIO</p>
           <h2 className="section-title">What would you like to say?</h2>
         </div>
-        {!showResult ? (
-          <form onSubmit={handleSubmit}>
-            <div className="source-field">
-              <label className="section-title" htmlFor="source-text">
-                <span className="mobile-prompt">Text to translate 👇</span>
-                <span className="desktop-prompt">
-                  Your message <span>English</span>
-                </span>
-              </label>
-              <textarea
-                id="source-text"
-                className="message-box"
-                value={text}
-                onChange={(event) => setText(event.target.value)}
-                aria-label="Text to translate"
-              />
-            </div>
-
-            <fieldset className="language-picker">
-              <legend className="section-title">
-                <span className="mobile-prompt">Select language 👇</span>
-                <span className="desktop-prompt">Translate to</span>
-              </legend>
-              <div className="language-options">
-                {languages.map((option) => (
-                  <label className="language-option" key={option.id}>
-                    <input
-                      type="radio"
-                      name="language"
-                      value={option.id}
-                      checked={language === option.id}
-                      onChange={() => setLanguage(option.id)}
-                    />
-                    <span>{option.id}</span>
-                    <img src={option.flag} alt="" />
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <button className="primary-button" type="submit" disabled={!text.trim()}>
-              Translate
-            </button>
-          </form>
-        ) : (
-          <div className="translation-result">
-            <h2 className="section-title">Original text 👇</h2>
-            <div className="message-box result-copy">{text}</div>
-
-            <h2 className="section-title result-heading">Your translation 👇</h2>
-            <div className="message-box result-copy" lang={language === "Japanese" ? "ja" : language === "French" ? "fr" : "es"}>
-              {language === "French" ? "Comment allez-vous?" : language === "Spanish" ? "¿Cómo estás?" : "お元気ですか？"}
-            </div>
-
+        {chatHistory.length > 0 && (
+          <div className="translation-history" aria-live="polite">
+            {chatHistory.map((entry, index) => (
+              <article className="translation-result" key={`${index}-${entry.language}`}>
+                <h2 className="section-title">Original text 👇</h2>
+                <div className="message-box result-copy">{entry.message}</div>
+                <h2 className="section-title result-heading">Your translation 👇</h2>
+                <div
+                  className="message-box result-copy"
+                  lang={entry.language === "Japanese" ? "ja" : entry.language === "French" ? "fr" : "es"}
+                >
+                  {entry.translation}
+                </div>
+              </article>
+            ))}
             <button className="primary-button" type="button" onClick={handleStartOver}>
               Start Over
             </button>
           </div>
         )}
+
+        <form onSubmit={handleSubmit}>
+          <div className="source-field">
+            <label className="section-title" htmlFor="source-text">
+              <span className="mobile-prompt">Text to translate 👇</span>
+              <span className="desktop-prompt">
+                Your message <span>English</span>
+              </span>
+            </label>
+            <textarea
+              id="source-text"
+              className="message-box"
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              aria-label="Text to translate"
+              maxLength={2000}
+            />
+          </div>
+
+          <fieldset className="language-picker">
+            <legend className="section-title">
+              <span className="mobile-prompt">Select language 👇</span>
+              <span className="desktop-prompt">Translate to</span>
+            </legend>
+            <div className="language-options">
+              {languages.map((option) => (
+                <label className="language-option" key={option.id}>
+                  <input
+                    type="radio"
+                    name="language"
+                    value={option.id}
+                    checked={language === option.id}
+                    onChange={() => setLanguage(option.id)}
+                  />
+                  <span>{option.id}</span>
+                  <img src={option.flag} alt="" />
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          {error && <p className="translation-error" role="alert">{error}</p>}
+          <button className="primary-button" type="submit" disabled={!text.trim() || isTranslating}>
+            {isTranslating ? "Translating..." : "Translate"}
+          </button>
+        </form>
       </section>
     </main>
   );
