@@ -1,6 +1,6 @@
 # PollyGlot
 
-PollyGlot is a responsive language translator UI built with React, Vite, and Express. The interface lets users enter an English message and choose Spanish, French, or Japanese. The result screen currently uses the sample translation shown in the Figma design; no translation API or Express route is implemented yet.
+PollyGlot is a responsive language translator built with React, Vite, and Express. It translates messages into Spanish, French, or Japanese using an OpenAI-compatible chat completions API.
 
 ## Requirements
 
@@ -18,7 +18,33 @@ Start the React development server and Express scaffold:
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173). Vite serves the frontend on port 5173 and Express listens on port 3001. To change the Express port, set the `PORT` environment variable. `npm start` starts the Express server alone.
+Create a `.env` file in the project root with your provider configuration:
+
+```env
+AI_URL=https://api.openai.com/v1
+AI_MODEL=your-model-name
+AI_KEY=your-api-key
+PORT=3001
+```
+
+`dotenv` loads this file when the Express server starts. Open [http://localhost:5173](http://localhost:5173) to use the app. Vite proxies `/api` requests to Express on port 3001. `npm start` starts the Express server alone.
+
+## Translation API
+
+`POST /api/translate` accepts a current message, its target language, and optional prior context:
+
+```json
+{
+  "message": "And how do you say that more formally?",
+  "targetLanguage": "French",
+  "contextHistory": [
+    { "role": "user", "content": "Good morning." },
+    { "role": "assistant", "content": "Bonjour." }
+  ]
+}
+```
+
+Only the current `message` is translated. `contextHistory` is used to resolve references and maintain tone; only its most recent eight entries and up to 6,000 characters are sent to the model. The frontend keeps the visible translation history separately.
 
 ## Production build
 
@@ -26,4 +52,4 @@ Open [http://localhost:5173](http://localhost:5173). Vite serves the frontend on
 npm run build
 ```
 
-The compiled frontend is written to `dist/`. The frontend and Express server are separate in this starter; configure a production serving strategy when implementing the backend.
+The compiled frontend is written to `dist/`. The frontend and Express server are separate; configure a production serving strategy when deploying them together.
