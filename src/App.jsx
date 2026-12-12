@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import frenchFlag from "../assets/fr-flag.png";
 import japaneseFlag from "../assets/jpn-flag.png";
 import parrotImage from "../assets/parrot.png";
@@ -13,12 +13,17 @@ const languages = [
 ];
 
 export default function App() {
-  const [text, setText] = useState("How are you?");
+  const [text, setText] = useState("");
   const [language, setLanguage] = useState("German");
-  const [chatHistory, setChatHistory] = useState([]);
+  const [chatMessages, setChatMessages] = useState([]);
   const [contextHistory, setContextHistory] = useState([]);
   const [isTranslating, setIsTranslating] = useState(false);
   const [error, setError] = useState("");
+  const chatEndRef = useRef(null);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [chatMessages, isTranslating]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -46,7 +51,11 @@ export default function App() {
       }
 
       const translation = result.translation.trim();
-      setChatHistory((history) => [...history, { message, translation, language }]);
+      setChatMessages((history) => [
+        ...history,
+        { role: "user", content: message },
+        { role: "assistant", content: translation },
+      ]);
       setContextHistory((history) => [
         ...history,
         { role: "user", content: message },
@@ -60,12 +69,11 @@ export default function App() {
     }
   }
 
-  function handleStartOver() {
-    setText("How are you?");
-    setLanguage("German");
-    setChatHistory([]);
-    setContextHistory([]);
-    setError("");
+  function handleComposerKeyDown(event) {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      event.currentTarget.form?.requestSubmit();
+    }
   }
 
   return (
@@ -89,58 +97,54 @@ export default function App() {
           <p>TRANSLATION STUDIO</p>
           <h2 className="section-title">What would you like to say?</h2>
         </div>
-        {chatHistory.length > 0 && (
-          <div className="translation-history" aria-live="polite">
-            {chatHistory.map((entry, index) => (
-              <article className="translation-result" key={`${index}-${entry.language}`}>
-                <h2 className="section-title">Original text 👇</h2>
-                <div className="message-box result-copy">{entry.message}</div>
-                <h2 className="section-title result-heading">Your translation 👇</h2>
-                <div
-                  className="message-box result-copy"
-                  lang={
-                    entry.language === "German"
-                      ? "de"
-                      : entry.language === "Japanese"
-                        ? "ja"
-                        : entry.language === "French"
-                          ? "fr"
-                          : "es"
-                  }
-                >
-                  {entry.translation}
-                </div>
-              </article>
-            ))}
-            <button className="primary-button" type="button" onClick={handleStartOver}>
-              Start Over
-            </button>
-          </div>
-        )}
-
         <form onSubmit={handleSubmit}>
-          <div className="source-field">
-            <label className="section-title" htmlFor="source-text">
-              <span className="mobile-prompt">Text to translate 👇</span>
-              <span className="desktop-prompt">
-                Your message <span>English</span>
-              </span>
-            </label>
+          <div className="chat-window" aria-live="polite" aria-label="Conversation">
+            <div className="chat-bubble assistant-bubble">
+              Select the language you want me to translate into, type your text and hit send!
+            </div>
+            {chatMessages.map((chatMessage, index) => (
+              <div
+                className={`chat-bubble ${chatMessage.role === "user" ? "user-bubble" : "assistant-bubble"}`}
+                key={`${chatMessage.role}-${index}`}
+              >
+                {chatMessage.content}
+              </div>
+            ))}
+            {isTranslating && (
+              <div className="chat-bubble assistant-bubble" role="status">
+                Translating...
+              </div>
+            )}
+            <div ref={chatEndRef} />
+          </div>
+
+          <div className="message-composer">
             <textarea
               id="source-text"
-              className="message-box"
+              className="composer-input"
               value={text}
               onChange={(event) => setText(event.target.value)}
-              aria-label="Text to translate"
+              onKeyDown={handleComposerKeyDown}
+              aria-label="Message to translate"
+              placeholder="Type your text..."
               maxLength={2000}
+              rows={1}
             />
+            <button
+              className="send-button"
+              type="submit"
+              disabled={!text.trim() || isTranslating}
+              aria-label={isTranslating ? "Translating" : "Send message"}
+              title="Send message"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 20.5 22 12 3 3.5v6.6l13.6 1.9L3 13.9v6.6Z" />
+              </svg>
+            </button>
           </div>
 
           <fieldset className="language-picker">
-            <legend className="section-title">
-              <span className="mobile-prompt">Select language 👇</span>
-              <span className="desktop-prompt">Translate to</span>
-            </legend>
+            <legend className="section-title">Translate to</legend>
             <div className="language-options">
               {languages.map((option) => (
                 <label className="language-option" key={option.id}>
@@ -151,7 +155,7 @@ export default function App() {
                     checked={language === option.id}
                     onChange={() => setLanguage(option.id)}
                   />
-                  <span>{option.id}</span>
+                  <span className="language-name">{option.id}</span>
                   <img src={option.flag} alt="" />
                 </label>
               ))}
@@ -159,9 +163,6 @@ export default function App() {
           </fieldset>
 
           {error && <p className="translation-error" role="alert">{error}</p>}
-          <button className="primary-button" type="submit" disabled={!text.trim() || isTranslating}>
-            {isTranslating ? "Translating..." : "Translate"}
-          </button>
         </form>
       </section>
     </main>
