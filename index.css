@@ -422,21 +422,30 @@ textarea.message-box {
 
   .language-picker {
     display: flex;
+    width: 100%;
+    min-width: 0;
     order: 0;
     margin: 0;
   }
 
   .language-options {
+    min-width: 0;
+    flex: 1 1 0;
+    flex-wrap: wrap;
     justify-content: flex-start;
-    gap: 9px;
+    gap: 1px;
     margin: 0;
   }
 
   .language-option {
+    min-width: 0;
+    flex: 0 1 auto;
     min-height: 42px;
     justify-content: flex-start;
-    padding: 0 10px;
+    gap: 5px;
+    padding: 0 4px;
     border-color: #e1e7f0;
+    white-space: nowrap;
   }
 
   .language-option:has(input:checked) {
@@ -462,8 +471,12 @@ textarea.message-box {
 
   .chat-window {
     order: 1;
-    min-height: 260px;
+    min-height: 0;
     max-height: 430px;
+  }
+
+  .chat-intro {
+    display: none;
   }
 
   .message-composer {

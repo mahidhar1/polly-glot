@@ -99,7 +99,7 @@ export default function App() {
         </div>
         <form onSubmit={handleSubmit}>
           <div className="chat-window" aria-live="polite" aria-label="Conversation">
-            <div className="chat-bubble assistant-bubble">
+            <div className="chat-bubble assistant-bubble chat-intro">
               Select the language you want me to translate into, type your text and hit send!
             </div>
             {chatMessages.map((chatMessage, index) => (
