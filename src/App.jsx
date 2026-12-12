@@ -94,7 +94,6 @@ export default function App() {
 
       <section className="translator-panel" aria-label="PollyGlot translator">
         <div className="desktop-panel-heading">
-          <p>TRANSLATION STUDIO</p>
           <h2 className="section-title">What would you like to say?</h2>
         </div>
         <form onSubmit={handleSubmit}>
